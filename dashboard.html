@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WASERDA - Digital App v3.3</title>
+    <style>
+        :root {
+            --purple-main: #5a189a; 
+            --purple-bg: #f3e8ff;
+            --white: #ffffff;
+            --gray: #f4f4f9;
+            --success: #28a745;
+        }
+
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; margin: 0; background: var(--gray); color: #333; }
+        .main-wrapper { max-width: 1000px; margin: 0 auto; width: 100%; }
+
+        /* Navigation */
+        nav { background: var(--white); padding: 15px 5%; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 1000; }
+        .logo { font-weight: bold; color: var(--purple-main); font-size: 1.4rem; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+        .logo img { height: 35px; width: auto; object-fit: contain; }
+        .nav-links a { text-decoration: none; color: #333; margin-left: 20px; font-size: 0.9rem; cursor: pointer; font-weight: 500; }
+
+        /* Pages */
+        .page { display: none; padding: 20px; animation: fadeIn 0.4s; }
+        .active { display: block; }
+
+        /* Grid & Cards */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 15px; }
+        .card { 
+            background: white; padding: 12px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); 
+            text-align: center; border: 1px solid #eee; cursor: pointer; transition: 0.3s;
+            display: flex; flex-direction: column; justify-content: space-between;
+        }
+        .card:hover { border-color: var(--purple-main); transform: translateY(-3px); }
+        .card img { width: 100%; height: 110px; object-fit: cover; border-radius: 8px; margin-bottom: 8px; }
+        
+        /* Tracking UI */
+        .tracking-box { background: white; border-radius: 20px; max-width: 500px; margin: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.1); overflow: hidden; }
+        .map-container { background: #e5e3df; height: 180px; position: relative; overflow: hidden; background-image: url('https://api.mapbox.com/styles/v1/mapbox/streets-v11/static/100.3692,-0.9471,14,0/500x200?access_token=none'); background-size: cover; }
+        .marker-home { position: absolute; right: 15%; top: 40%; font-size: 24px; }
+        .marker-driver { position: absolute; left: 10%; top: 40%; font-size: 24px; transition: all 3s ease-in-out; }
+        .tracking-info { padding: 20px; text-align: center; }
+        
+        .stepper { display: flex; justify-content: space-between; margin: 20px 0; padding: 0 40px; }
+        .step-circle { width: 12px; height: 12px; background: #ddd; border-radius: 50%; position: relative; }
+        .step-circle.active { background: var(--purple-main); box-shadow: 0 0 10px var(--purple-main); }
+
+        #driverProfile { display: none; align-items: center; gap: 15px; border-top: 1px solid #eee; padding-top: 15px; margin-top: 15px; text-align: left; }
+        .driver-img { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 2px solid var(--purple-main); }
+
+        /* Modal Struk */
+        .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); overflow-y: auto; }
+        .receipt-card { background: white; width: 90%; max-width: 400px; margin: 50px auto; border-radius: 15px; padding: 25px; box-sizing: border-box; position: relative; }
+        .receipt-header { text-align: center; border-bottom: 1px dashed #ccc; padding-bottom: 15px; margin-bottom: 15px; }
+        .receipt-item { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 8px; }
+        .receipt-total { border-top: 1px solid #eee; padding-top: 10px; margin-top: 10px; font-weight: bold; }
+
+        .btn { background: var(--purple-main); color: white; border: none; padding: 12px; border-radius: 10px; cursor: pointer; width: 100%; font-weight: bold; }
+        input, select, textarea { width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; }
+        
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="main-wrapper" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+        <div class="logo" onclick="showPage('home')">
+            <img src="WhatsApp_Image_2026-01-20_at_23.03.35-removebg-preview.png" alt="WASERDA Logo">
+            <span>WASERDA</span>
+        </div>
+        <div class="nav-links">
+            <a onclick="showPage('home')">Home</a>
+            <a onclick="showPage('daftarToko')">Toko</a>
+            <a onclick="showPage('riwayat')">Riwayat</a>
+            <a onclick="showPage('checkout')">🛒 <span id="cartCount">0</span></a>
+        </div>
+    </div>
+</nav>
+
+<div class="main-wrapper">
+    <div id="home" class="page active">
+        <div style="background: linear-gradient(135deg, var(--purple-main), #9d4edd); color: white; padding: 35px; border-radius: 20px; margin-bottom: 25px;">
+            <h1 style="margin:0">Belanja Instan Padang</h1>
+            <p>Pilih toko terdekat, pesanan sampai dalam hitungan menit.</p>
+        </div>
+        <h3>Rekomendasi Toko</h3>
+        <div class="grid" id="homeGrid"></div>
+    </div>
+
+    <div id="daftarToko" class="page">
+        <h2>Semua Toko Terdaftar</h2>
+        <div class="grid" id="tokoGrid"></div>
+    </div>
+
+    <div id="produk" class="page">
+        <button onclick="showPage('daftarToko')" style="background:none; border:1px solid var(--purple-main); color:var(--purple-main); padding:8px 15px; border-radius:20px; cursor:pointer; margin-bottom:15px; font-weight:bold;">← Kembali</button>
+        <h2 id="storeTitle">Katalog</h2>
+        <div class="grid" id="mainGrid"></div>
+    </div>
+
+    <div id="checkout" class="page">
+        <h2>Konfirmasi Pesanan</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+            <div style="background: white; padding: 20px; border-radius: 15px;">
+                <h4>Data Penerima</h4>
+                <input type="text" id="custNama" placeholder="Nama Lengkap">
+                <input type="tel" id="custHP" placeholder="Nomor WhatsApp">
+                <textarea id="custAlamat" placeholder="Alamat Lengkap"></textarea>
+            </div>
+            <div style="background: white; padding: 20px; border-radius: 15px; border: 2px solid var(--purple-main);">
+                <h4>Ringkasan Belanja</h4>
+                <div id="cartDetails"></div>
+                <hr>
+                <h3 id="totalPayable">Total: Rp 0</h3>
+                <button class="btn" onclick="startOrderProcess()">PESAN SEKARANG</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="tracking" class="page">
+        <div class="tracking-box">
+            <div class="map-container">
+                <div class="marker-home">🏠</div>
+                <div id="driverIcon" class="marker-driver">🛵</div>
+            </div>
+            <div class="tracking-info">
+                <p style="margin:0; color:#888; font-size:0.8rem;">Penerima: <strong id="trackCustName">-</strong></p>
+                <h3 id="trackingStatus">Menunggu...</h3>
+                
+                <div class="stepper">
+                    <span class="step-circle active" id="s1"></span>
+                    <span class="step-circle" id="s2"></span>
+                    <span class="step-circle" id="s3"></span>
+                </div>
+
+                <div id="driverProfile" class="driver-card-active">
+                    <img src="https://ui-avatars.com/api/?name=Budi+Driver&background=5a189a&color=fff" class="driver-img">
+                    <div style="flex-grow: 1;">
+                        <strong style="display: block;">Budi Pratama</strong>
+                        <small style="color: #777;">Honda Vario • BA 1234 ABC</small>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="showPage('home')" style="background:none; border:1px solid #ccc; color:#666; margin-top:15px;">Kembali Ke Beranda</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="riwayat" class="page">
+        <h2>Riwayat Pesanan</h2>
+        <div id="historyList"></div>
+    </div>
+</div>
+
+<div id="modalReceipt" class="modal">
+    <div class="receipt-card">
+        <div class="receipt-header">
+            <h2 style="color:var(--purple-main); margin:0;">WASERDA</h2>
+            <small id="rDate"></small><br>
+            <strong id="rID">#WSR-000</strong>
+        </div>
+        
+        <div style="margin-bottom: 15px;">
+            <div style="font-size: 0.8rem; color: #777;">Toko:</div>
+            <strong id="rStoreName">-</strong>
+        </div>
+
+        <div id="rItems"></div>
+
+        <div class="receipt-total">
+            <div class="receipt-item"><span>Subtotal Produk</span> <span id="rSub">Rp 0</span></div>
+            <div class="receipt-item"><span>Ongkos Kirim</span> <span id="rOngkir">Rp 10,000</span></div>
+            <div class="receipt-item" style="color:var(--purple-main); font-size:1.1rem;"><span>TOTAL BAYAR</span> <strong id="rTotal">Rp 0</strong></div>
+        </div>
+
+        <div style="margin-top:20px; padding:10px; background:#f9f9f9; border-radius:10px;">
+            <div style="font-size: 0.8rem; color: #777; margin-bottom:5px;">Driver Pengantar:</div>
+            <div style="display:flex; align-items:center; gap:10px;">
+                <img src="https://ui-avatars.com/api/?name=Budi+Driver&background=5a189a&color=fff" style="width:30px; border-radius:50%;">
+                <div>
+                    <div style="font-weight:bold; font-size:0.85rem;">Budi Pratama</div>
+                    <div style="font-size:0.75rem;">BA 1234 ABC</div>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn" onclick="closeModal()" style="margin-top:20px;">Tutup Struk</button>
+    </div>
+</div>
+
+<script>
+    const stores = [
+        { id: 101, name: "Waserda Mbak Titik", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSDPE8XIpVGNuWCnNBAZWLfa0BeNSCgl1CN1A&s" },
+        { id: 102, name: "Oleh-oleh Pak Bandun", img: "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgTaRxfr4gdQMsb4vGurfJfJGDX__DJjzXMxr6DcDSdbc2ZbP7ou5hgtK0XDCUJGzjXhnVt_VFKS0Wg4BNOUqOukWoYEykd9bLTw3tz1NrUtETzLM_swhjfSnFa9958s0_aBUuky4NnXAfWnaouVxVD0G6S2OU3rq8YJfc7Y9aXpxHIpQqMEXG_L2nIKqs0/s448/oleh-oleh-khas-minang.webp" },
+        { id: 103, name: "Sembako Anugerah", img: "https://images.unsplash.com/photo-1534723452862-4c874018d66d?w=400" },
+        { id: 104, name: "Warung Jajanan 88", img: "https://images.unsplash.com/photo-1550461716-dbf266b2a8a7?w=400" },
+        { id: 105, name: "Toko ATK Pintar", img: "https://images.unsplash.com/photo-1456735190827-d1262f71b8a3?w=400" },
+        { id: 106, name: "Minimarket Barokah", img: "https://images.unsplash.com/photo-1578916171728-46686eac8d58?w=400" },
+        { id: 107, name: "Dapur Rempah Siti", img: "https://images.unsplash.com/photo-1506484334402-40ff44e5883a?w=400" }
+    ];
+
+    const products = [];
+    function generateProducts() {
+        const names = [
+            ["Beras 5kg", "Minyak 1L", "Gula 1kg", "Indomie", "Telur 10btr", "Susu", "Teh", "Kopi", "Sabun", "Garam"],
+            ["Kripik Sanjai", "Rendang", "Karak Kaliang", "Dakak", "Galamai", "Bolu", "Siput", "Jangek", "Emping", "Kopi Minang"],
+            ["Tepung", "Kecap", "Saus", "Mentega", "Santan", "Masako", "Sarden", "Bawang M", "Bawang P", "Cabai"],
+            ["Chiki", "Oreo", "Beng-Beng", "Aqua", "Teh Pucuk", "Kacang", "Permen", "Pilus", "Cokelat", "Soda"],
+            ["Buku", "Pena", "Pensil", "Penghapus", "Penggaris", "Spidol", "Kertas", "Map", "Lem", "Gunting"],
+            ["Shampoo", "Sabun Cair", "Pasta Gigi", "Sikat Gigi", "Pembersih", "Tissue", "Baygon", "Molto", "Baterai", "Sapu"],
+            ["Ketumbar", "Lada", "Kayu Manis", "Asam", "Pala", "Kunyit", "Cengkeh", "Kapulaga", "Kemiri", "Jahe"]
+        ];
+        stores.forEach((s, idx) => {
+            for(let i=0; i<10; i++) {
+                products.push({ id: (s.id*10)+i, storeId: s.id, name: names[idx][i], price: (i+5)*2000, img: `https://picsum.photos/seed/${s.id+i}/200` });
+            }
+        });
+    }
+    generateProducts();
+
+    let cart = [];
+    let currentStoreId = null;
+    let history = [];
+
+    function showPage(id) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        window.scrollTo(0,0);
+    }
+
+    function render() {
+        const hGrid = document.getElementById('homeGrid');
+        const tGrid = document.getElementById('tokoGrid');
+        hGrid.innerHTML = ""; tGrid.innerHTML = "";
+        stores.forEach((s, idx) => {
+            const html = `<div class="card" onclick="openStore(${s.id}, '${s.name}')">
+                <img src="${s.img}">
+                <h4 style="margin:0; font-size:0.9rem;">${s.name}</h4>
+                <small style="color:#888;">Warung • Padang</small>
+            </div>`;
+            if(idx < 4) hGrid.innerHTML += html;
+            tGrid.innerHTML += html;
+        });
+    }
+
+    function openStore(sid, sname) {
+        const mGrid = document.getElementById('mainGrid');
+        document.getElementById('storeTitle').innerText = sname;
+        mGrid.innerHTML = "";
+        products.filter(p => p.storeId === sid).forEach(p => {
+            mGrid.innerHTML += `<div class="card">
+                <img src="${p.img}">
+                <div style="flex-grow:1"><h4 style="margin:5px 0;">${p.name}</h4><strong>Rp ${p.price.toLocaleString()}</strong></div>
+                <button class="btn" style="margin-top:10px; padding:8px" onclick="addToCart(${p.id})">Tambah</button>
+            </div>`;
+        });
+        showPage('produk');
+    }
+
+    function addToCart(pid) {
+        const p = products.find(i => i.id === pid);
+        if(currentStoreId && currentStoreId !== p.storeId) {
+            if(!confirm("Hapus keranjang toko sebelumnya?")) return;
+            cart = [];
+        }
+        currentStoreId = p.storeId;
+        const inCart = cart.find(i => i.id === pid);
+        if(inCart) inCart.qty++; else cart.push({...p, qty:1});
+        updateCartUI();
+    }
+
+    function updateCartUI() {
+        document.getElementById('cartCount').innerText = cart.reduce((a,b)=>a+b.qty, 0);
+        let total = 0;
+        document.getElementById('cartDetails').innerHTML = cart.map(i => {
+            total += (i.price * i.qty);
+            return `<div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                <span>${i.name} (x${i.qty})</span>
+                <span>Rp ${(i.price*i.qty).toLocaleString()}</span>
+            </div>`;
+        }).join('');
+        document.getElementById('totalPayable').innerText = "Total: Rp " + total.toLocaleString();
+    }
+
+    function startOrderProcess() {
+        const nama = document.getElementById('custNama').value;
+        const store = stores.find(s => s.id === currentStoreId);
+        if(cart.length === 0 || !nama) return alert("Lengkapi data!");
+
+        const orderData = {
+            id: "#WSR-"+Math.floor(100 + Math.random()*900),
+            customer: nama,
+            storeName: store.name,
+            items: [...cart],
+            date: new Date().toLocaleString('id-ID'),
+            subtotal: cart.reduce((a,b) => a + (b.price * b.qty), 0),
+            ongkir: 10000
+        };
+
+        history.unshift(orderData);
+        document.getElementById('trackCustName').innerText = nama;
+        showPage('tracking');
+        runSimulation();
+        cart = []; currentStoreId = null; updateCartUI();
+        updateHistory();
+    }
+
+    function runSimulation() {
+        const driver = document.getElementById('driverIcon');
+        const status = document.getElementById('trackingStatus');
+        const profile = document.getElementById('driverProfile');
+        
+        driver.style.left = "10%";
+        status.innerText = "Mencari Driver...";
+        profile.style.display = "none";
+        document.getElementById('s2').classList.remove('active');
+        document.getElementById('s3').classList.remove('active');
+
+        setTimeout(() => {
+            status.innerText = "Driver Menuju Toko...";
+            profile.style.display = "flex";
+            document.getElementById('s2').classList.add('active');
+        }, 3000);
+
+        setTimeout(() => {
+            status.innerText = "Driver Mengantar Pesanan...";
+            driver.style.left = "75%";
+            document.getElementById('s3').classList.add('active');
+        }, 7000);
+    }
+
+    function updateHistory() {
+        document.getElementById('historyList').innerHTML = history.map((h, index) => `
+            <div onclick="showReceipt(${index})" style="background:white; padding:15px; border-radius:12px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; border:1px solid #eee;">
+                <div>
+                    <strong style="color:var(--purple-main);">${h.id}</strong>
+                    <div style="font-size:0.8rem; color:#666;">${h.date}</div>
+                    <small>Dari: ${h.storeName}</small>
+                </div>
+                <div style="text-align:right;">
+                    <div style="font-weight:bold;">Rp ${(h.subtotal + h.ongkir).toLocaleString()}</div>
+                    <span style="font-size:0.7rem; background:#e8f5e9; color:#2e7d32; padding:2px 8px; border-radius:10px;">Selesai</span>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function showReceipt(index) {
+        const data = history[index];
+        document.getElementById('rID').innerText = data.id;
+        document.getElementById('rDate').innerText = data.date;
+        document.getElementById('rStoreName').innerText = data.storeName;
+        document.getElementById('rSub').innerText = "Rp " + data.subtotal.toLocaleString();
+        document.getElementById('rTotal').innerText = "Rp " + (data.subtotal + data.ongkir).toLocaleString();
+        
+        document.getElementById('rItems').innerHTML = data.items.map(i => `
+            <div class="receipt-item">
+                <span>${i.name} x${i.qty}</span>
+                <span>Rp ${(i.price * i.qty).toLocaleString()}</span>
+            </div>
+        `).join('');
+
+        document.getElementById('modalReceipt').style.display = "block";
+    }
+
+    function closeModal() {
+        document.getElementById('modalReceipt').style.display = "none";
+    }
+
+    window.onclick = function(event) {
+        if (event.target == document.getElementById('modalReceipt')) closeModal();
+    }
+
+    window.onload = render;
+</script>
+
+</body>
+</html>

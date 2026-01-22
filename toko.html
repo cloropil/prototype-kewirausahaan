@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WASERDA - Seller Center</title>
+    <style>
+        :root {
+            --purple-main: #5a189a; 
+            --purple-light: #f3e8ff;
+            --white: #ffffff;
+            --gray: #f4f4f9;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+        }
+
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; margin: 0; background: var(--gray); color: #333; }
+
+        nav { 
+            background: var(--white); padding: 10px 5%; display: flex; justify-content: space-between; 
+            align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 1000;
+        }
+        .logo { display: flex; align-items: center; gap: 10px; font-weight: bold; color: var(--purple-main); }
+        .logo img { height: 40px; }
+        
+        .status-toggle { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 0.85rem; }
+        .switch { position: relative; display: inline-block; width: 44px; height: 22px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 22px; }
+        .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--success); }
+        input:checked + .slider:before { transform: translateX(22px); }
+
+        .container { padding: 20px 5%; max-width: 1200px; margin: auto; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .stat-card { background: white; padding: 15px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-left: 5px solid var(--purple-main); }
+        .stat-card h3 { margin: 0; font-size: 0.75rem; color: #777; }
+        .stat-card p { margin: 5px 0 0; font-size: 1.3rem; font-weight: bold; color: var(--purple-main); }
+
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 5px; }
+        .tab-btn { padding: 10px 18px; border: none; background: white; border-radius: 20px; cursor: pointer; font-weight: 600; white-space: nowrap; transition: 0.3s; font-size: 0.85rem; }
+        .tab-btn.active { background: var(--purple-main); color: white; }
+
+        .page { display: none; animation: fadeIn 0.4s; }
+        .active-page { display: block; }
+        .content-section { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); margin-bottom: 20px; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 0.9rem; }
+        th { text-align: left; padding: 12px; border-bottom: 2px solid #eee; color: #666; }
+        td { padding: 12px; border-bottom: 1px solid #eee; }
+        input, textarea, select { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
+        
+        .btn { padding: 8px 15px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 0.8rem; }
+        .btn-primary { background: var(--purple-main); color: white; }
+        .btn-outline { background: none; border: 2px solid var(--purple-main); color: var(--purple-main); }
+
+        .badge { padding: 4px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: bold; }
+        .badge-new { background: #e3f2fd; color: #0d47a1; }
+        .badge-process { background: #fff3e0; color: #e65100; }
+        .badge-success { background: #e8f5e9; color: var(--success); }
+
+        .profile-mini { display: flex; align-items: center; gap: 10px; background: var(--gray); padding: 8px; border-radius: 8px; margin-top: 5px; font-size: 0.8rem; }
+        .profile-mini img { width: 25px; height: 25px; border-radius: 50%; }
+        .img-preview { width: 45px; height: 45px; object-fit: cover; border-radius: 6px; background: #eee; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">
+        <img src="WhatsApp_Image_2026-01-20_at_23.03.35-removebg-preview.png" alt="Logo">
+        <span>WASERDA (warung)</span>
+    </div>
+    <div class="status-toggle">
+        <span id="statusText" style="color: var(--danger)">Toko Tutup</span>
+        <label class="switch">
+            <input type="checkbox" id="shopToggle" onchange="toggleShop()">
+            <span class="slider"></span>
+        </label>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="stats-grid">
+        <div class="stat-card"><h3>Omzet Hari Ini</h3><p id="statOmzet">Rp 0</p></div>
+        <div class="stat-card" style="border-left-color: var(--warning)"><h3>Pesanan Baru</h3><p id="statOrder">2</p></div>
+        <div class="stat-card" style="border-left-color: var(--success)"><h3>Saldo Digital</h3><p id="statSaldo">Rp 1.250.000</p></div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="openTab(event, 'pesanan')">Pesanan</button>
+        <button class="tab-btn" onclick="openTab(event, 'history')">History Pesanan</button>
+        <button class="tab-btn" onclick="openTab(event, 'stok')">Stok Barang</button>
+        <button class="tab-btn" onclick="openTab(event, 'laporan')">Laporan</button>
+        <button class="tab-btn" onclick="openTab(event, 'profil')">Profil</button>
+    </div>
+
+    <div id="pesanan" class="page active-page">
+        <div class="content-section">
+            <h3 style="margin:0">Manajemen Pesanan Masuk</h3>
+            <table>
+                <thead><tr><th>Order</th><th>Pelanggan</th><th>Total</th><th>Status</th><th>Aksi</th></tr></thead>
+                <tbody id="orderTable">
+                    <tr>
+                        <td>#WSR-881</td>
+                        <td><b>Andi Saputra</b><br><small>Kuranji, Padang</small></td>
+                        <td>Rp 35000</td>
+                        <td><span class="badge badge-new">BARU</span></td>
+                        <td><button class="btn btn-primary" onclick="prosesOrder(this, 35000, 'Andi Saputra', 'Budi - Kurir 01')">Terima</button></td>
+                    </tr>
+                    <tr>
+                        <td>#WSR-882</td>
+                        <td><b>Bunda Rehan</b><br><small>Jati, Padang</small></td>
+                        <td>Rp 52000</td>
+                        <td><span class="badge badge-new">BARU</span></td>
+                        <td><button class="btn btn-primary" onclick="prosesOrder(this, 52000, 'Bunda Rehan', 'Sandi - Kurir 05')">Terima</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="history" class="page">
+        <div class="content-section">
+            <h3 style="margin-top:0">History Pesanan Selesai</h3>
+            <table id="historyTable">
+                <thead><tr><th>Order ID</th><th>Total</th><th>Detail</th><th>Status</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="stok" class="page">
+        <div class="content-section">
+            <div style="display:flex; justify-content:space-between; align-items:center">
+                <h3 style="margin:0">Katalog Produk</h3>
+                <button class="btn btn-primary" onclick="tambahBarang()">+ Produk Baru</button>
+            </div>
+            <table>
+                <thead><tr><th>Foto</th><th>Produk</th><th>Harga</th><th>Stok</th><th>Aksi</th></tr></thead>
+                <tbody id="productTable">
+                    <tr>
+                        <td><img src="https://via.placeholder.com/45" class="img-preview" id="img-1"></td>
+                        <td><b>Beras Solok 5kg</b><br><input type="file" style="font-size: 10px;" onchange="previewImg(this, 'img-1')"></td>
+                        <td>Rp 85.000</td>
+                        <td id="stok-1">10</td>
+                        <td><button class="btn btn-outline" onclick="editStok('stok-1')">Update</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="laporan" class="page">
+        <div class="content-section">
+            <h3>Laporan Penjualan Real-time</h3>
+            <div style="background:var(--purple-light); padding:15px; border-radius:10px; margin-bottom:15px;">
+                <strong>Ringkasan Hari Ini:</strong> <span id="reportSummary">Belum ada transaksi selesai.</span>
+            </div>
+            <table id="reportTable">
+                <thead><tr><th>Waktu</th><th>ID Order</th><th>Item</th><th>Nominal</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="profil" class="page">
+        <div class="content-section">
+            <h3 style="margin-top:0">Informasi Warung</h3>
+            <div style="display:grid; grid-template-columns: 1fr 2fr; gap:20px">
+                <div>
+                    <div style="width:100%; height:150px; background:#eee; border-radius:10px; display:flex; align-items:center; justify-content:center; border:2px dashed #ccc; cursor:pointer">
+                        <small>+ Foto Warung</small>
+                    </div>
+                </div>
+                <div>
+                    <label>Nama Warung</label>
+                    <input type="text" value="Waserda Mbak Titik">
+                    
+                    <label>Alamat Lengkap</label>
+                    <textarea rows="3">Jalan Perintis Kemerdekaan No. 77, Jati, Padang Timur, Kota Padang.</textarea>
+                    
+                    <label>Nomor WhatsApp Owner</label>
+                    <input type="tel" value="081234567890">
+                    
+                    <label>Kategori Utama</label>
+                    <select>
+                        <option>Sembako & Bahan Pokok</option>
+                        <option>Alat Tulis & Kantor</option>
+                        <option>Kebutuhan Rumah Tangga</option>
+                    </select>
+                    
+                    <div style="margin-top:20px">
+                        <button class="btn btn-primary" style="width:100%" onclick="alert('Profil Berhasil Disimpan!')">Simpan Perubahan</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentOmzet = 0;
+    let currentSaldo = 1250000;
+    let orderCount = 2;
+
+    function openTab(evt, tabName) {
+        let i, page, tablinks;
+        page = document.getElementsByClassName("page");
+        for (i = 0; i < page.length; i++) { page[i].style.display = "none"; }
+        tablinks = document.getElementsByClassName("tab-btn");
+        for (i = 0; i < tablinks.length; i++) { tablinks[i].className = tablinks[i].className.replace(" active", ""); }
+        document.getElementById(tabName).style.display = "block";
+        evt.currentTarget.className += " active";
+    }
+
+    function toggleShop() {
+        const check = document.getElementById('shopToggle').checked;
+        const text = document.getElementById('statusText');
+        text.innerText = check ? "Toko Buka (Online)" : "Toko Tutup (Offline)";
+        text.style.color = check ? "var(--success)" : "var(--danger)";
+    }
+
+    // LOGIKA PERBAIKAN BUG TOMBOL
+    function prosesOrder(btn, harga, pelanggan, driver) {
+        const row = btn.closest('tr');
+        const orderID = row.cells[0].innerText;
+        
+        // Cek class tombol, bukan teksnya (lebih akurat)
+        if(btn.classList.contains('btn-primary')) {
+            // BERUBAH KE TAHAP PROSES
+            btn.innerText = "Selesaikan";
+            btn.classList.remove('btn-primary');
+            btn.classList.add('btn-outline');
+            
+            const badge = row.querySelector('.badge');
+            badge.innerText = "DIPROSES";
+            badge.className = "badge badge-process";
+        } else {
+            // BERUBAH KE TAHAP SELESAI
+            const hTable = document.getElementById('historyTable').getElementsByTagName('tbody')[0];
+            const hRow = hTable.insertRow(0);
+            hRow.innerHTML = `<td><b>${orderID}</b></td><td>Rp ${harga.toLocaleString()}</td><td>
+                <div class="profile-mini"><img src="https://ui-avatars.com/api/?name=${pelanggan}&background=5a189a&color=fff"><span>P: ${pelanggan}</span></div>
+                <div class="profile-mini" style="background:#e8f5e9"><img src="https://ui-avatars.com/api/?name=${driver}&background=28a745&color=fff"><span>D: ${driver}</span></div>
+            </td><td><span class="badge badge-success">SELESAI</span></td>`;
+
+            const rTable = document.getElementById('reportTable').getElementsByTagName('tbody')[0];
+            const rRow = rTable.insertRow(0);
+            const now = new Date();
+            const timeStr = now.getHours().toString().padStart(2, '0') + ":" + now.getMinutes().toString().padStart(2, '0');
+            rRow.innerHTML = `<td>${timeStr}</td><td>${orderID}</td><td>Belanjaan ${pelanggan}</td><td>Rp ${harga.toLocaleString()}</td>`;
+
+            currentOmzet += harga;
+            currentSaldo += harga;
+            orderCount--;
+            
+            document.getElementById('statOmzet').innerText = "Rp " + currentOmzet.toLocaleString();
+            document.getElementById('statSaldo').innerText = "Rp " + currentSaldo.toLocaleString();
+            document.getElementById('statOrder').innerText = orderCount;
+            document.getElementById('reportSummary').innerText = `Total Omzet: Rp ${currentOmzet.toLocaleString()} (${hTable.rows.length} Transaksi)`;
+
+            row.remove();
+            alert("Pesanan Selesai! Saldo Warung Anda bertambah.");
+        }
+    }
+
+    function previewImg(input, imgId) {
+        if (input.files && input.files[0]) {
+            let reader = new FileReader();
+            reader.onload = (e) => { document.getElementById(imgId).src = e.target.result; };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function editStok(id) {
+        let n = prompt("Masukkan jumlah stok baru:");
+        if (n !== null) document.getElementById(id).innerText = n;
+    }
+
+    function tambahBarang() {
+        let n = prompt("Nama Barang:");
+        let h = prompt("Harga (Angka saja):");
+        if(n && h) {
+            let table = document.getElementById('productTable');
+            let id = Date.now();
+            let row = table.insertRow();
+            row.innerHTML = `<td><img src="https://via.placeholder.com/45" class="img-preview" id="img-${id}"></td>
+                <td><b>${n}</b><br><input type="file" style="font-size:10px" onchange="previewImg(this, 'img-${id}')"></td>
+                <td>Rp ${parseInt(h).toLocaleString()}</td><td id="stok-${id}">0</td><td><button class="btn btn-outline" onclick="editStok('stok-${id}')">Update</button></td>`;
+        }
+    }
+</script>
+</body>
+</html>
