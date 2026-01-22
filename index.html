@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerbang Masuk - WASERDA</title>
+    <style>
+        :root {
+            --purple-main: #5a189a;
+            --purple-light: #9d4edd;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #f4f4f9;
+        }
+
+        .welcome-container {
+            text-align: center;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .logo-welcome {
+            width: 100px;
+            margin-bottom: 20px;
+        }
+
+        h1 { color: var(--purple-main); margin: 0 0 10px 0; font-size: 1.8rem; }
+        p { color: #666; margin-bottom: 30px; font-size: 0.9rem; }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .choice-btn {
+            padding: 15px;
+            border: 2px solid var(--purple-main);
+            border-radius: 12px;
+            text-decoration: none;
+            color: var(--purple-main);
+            font-weight: bold;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .choice-btn:hover {
+            background: var(--purple-main);
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        .choice-btn.primary {
+            background: var(--purple-main);
+            color: white;
+        }
+
+        /* Footer info */
+        .footer-note {
+            margin-top: 30px;
+            font-size: 0.75rem;
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+
+<div class="welcome-container">
+    <img src="WhatsApp_Image_2026-01-20_at_23.03.35-removebg-preview.png" alt="Logo" class="logo-welcome">
+    
+    <h1>WASERDA Digital</h1>
+    <p>Silakan pilih akses halaman:</p>
+
+    <div class="btn-group">
+        <a href="dashboard.html" class="choice-btn primary">
+            🛒 Masuk ke Dashboard Pembeli
+        </a>
+        
+        <a href="toko.html" class="choice-btn">
+            🏪 Kelola Toko
+        </a>
+    </div>
+
+    <div class="footer-note">
+        Digitalisasi Warung Serba Ada Padang &copy; 2026
+    </div>
+</div>
+
+</body>
+</html>
