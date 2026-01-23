@@ -60,6 +60,10 @@
         .btn { background: var(--purple-main); color: white; border: none; padding: 12px; border-radius: 10px; cursor: pointer; width: 100%; font-weight: bold; }
         input, select, textarea { width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; }
         
+        input[type="radio"] { cursor: pointer; }
+        label { margin-bottom: 0; }
+        label:has(input[type="radio"]:checked) { border-color: var(--purple-main) !important; background: var(--purple-bg); }
+        
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     </style>
 </head>
@@ -109,6 +113,22 @@
                 <input type="text" id="custNama" placeholder="Nama Lengkap">
                 <input type="tel" id="custHP" placeholder="Nomor WhatsApp">
                 <textarea id="custAlamat" placeholder="Alamat Lengkap"></textarea>
+                
+                <h4 style="margin-top: 20px; margin-bottom: 12px;">Metode Pembayaran</h4>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <label style="display: flex; align-items: center; padding: 12px; border: 2px solid #eee; border-radius: 10px; cursor: pointer; transition: 0.3s; flex-wrap: nowrap;" id="payment-cod-label">
+                        <input type="radio" name="paymentMethod" value="COD" checked style="flex-shrink: 0; width: 18px; height: 18px; margin: 0; cursor: pointer;"> 
+                        <span style="margin-left: 12px; flex-grow: 1;">💵 Tunai di Tempat (COD)</span>
+                    </label>
+                    <label style="display: flex; align-items: center; padding: 12px; border: 2px solid #eee; border-radius: 10px; cursor: pointer; transition: 0.3s; flex-wrap: nowrap;" id="payment-bank-label">
+                        <input type="radio" name="paymentMethod" value="Bank Transfer" style="flex-shrink: 0; width: 18px; height: 18px; margin: 0; cursor: pointer;">
+                        <span style="margin-left: 12px; flex-grow: 1;">🏦 Transfer Bank</span>
+                    </label>
+                    <label style="display: flex; align-items: center; padding: 12px; border: 2px solid #eee; border-radius: 10px; cursor: pointer; transition: 0.3s; flex-wrap: nowrap;" id="payment-ewallet-label">
+                        <input type="radio" name="paymentMethod" value="E-Wallet" style="flex-shrink: 0; width: 18px; height: 18px; margin: 0; cursor: pointer;">
+                        <span style="margin-left: 12px; flex-grow: 1;">📱 E-Wallet (OVO, Dana, GCash)</span>
+                    </label>
+                </div>
             </div>
             <div style="background: white; padding: 20px; border-radius: 15px; border: 2px solid var(--purple-main);">
                 <h4>Ringkasan Belanja</h4>
@@ -149,6 +169,73 @@
         </div>
     </div>
 
+    <div id="paymentConfirm" class="page">
+        <button onclick="showPage('checkout')" style="background:none; border:1px solid var(--purple-main); color:var(--purple-main); padding:8px 15px; border-radius:20px; cursor:pointer; margin-bottom:15px; font-weight:bold;">← Kembali</button>
+        <div style="background: white; padding: 30px; border-radius: 15px; max-width: 600px; margin: 0 auto;">
+            <h2 style="text-align:center; color:var(--purple-main);">Konfirmasi Pembayaran</h2>
+            
+            <!-- COD Payment -->
+            <div id="codPayment" style="display:none;">
+                <div style="background:#f0f9ff; padding:20px; border-radius:12px; margin-bottom:20px; border-left:4px solid #5a189a;">
+                    <h3 style="margin-top:0;">💵 Pembayaran Tunai di Tempat (COD)</h3>
+                    <p style="color:#666;">Lakukan pembayaran kepada driver saat pesanan sampai.</p>
+                    <div style="background:white; padding:15px; border-radius:8px; margin-top:15px;">
+                        <div style="font-size:0.9rem; color:#777; margin-bottom:5px;">Total yang akan dibayarkan:</div>
+                        <div style="font-size:1.8rem; font-weight:bold; color:var(--purple-main);" id="codTotal">Rp 0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bank Transfer Payment -->
+            <div id="bankPayment" style="display:none;">
+                <div style="background:#f0f9ff; padding:20px; border-radius:12px; margin-bottom:20px; border-left:4px solid #5a189a;">
+                    <h3 style="margin-top:0;">🏦 Transfer Bank</h3>
+                    <p style="color:#666; margin-bottom:15px;">Pilih bank tujuan transfer:</p>
+                    <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:20px;" id="bankOptions">
+                    </div>
+                    <div id="bankDetailSection" style="display:none; background:white; padding:20px; border-radius:12px; border:2px solid var(--purple-main);">
+                        <div style="text-align:center;">
+                            <div style="font-size:0.9rem; color:#888; margin-bottom:10px;">Nomor Virtual Account:</div>
+                            <div style="background:linear-gradient(135deg,var(--purple-main),#9d4edd); color:white; padding:20px; border-radius:10px; margin-bottom:15px;">
+                                <div style="font-size:2rem; font-weight:bold; letter-spacing:2px; font-family:monospace;" id="vaNumber">-</div>
+                            </div>
+                            <div style="font-size:0.85rem; color:#666;">Bank: <strong id="bankNameDisplay">-</strong></div>
+                            <div style="font-size:0.85rem; color:#666; margin-top:5px;">Total: <strong id="bankTotal">Rp 0</strong></div>
+                            <div style="background:#fff3cd; padding:12px; border-radius:8px; margin-top:15px; font-size:0.85rem;">
+                                ⏰ Silakan transfer dalam waktu <strong>30 menit</strong> agar pesanan diproses.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- E-Wallet Payment -->
+            <div id="ewalletPayment" style="display:none;">
+                <div style="background:#f0f9ff; padding:20px; border-radius:12px; margin-bottom:20px; border-left:4px solid #5a189a;">
+                    <h3 style="margin-top:0;">📱 Pembayaran E-Wallet</h3>
+                    <p style="color:#666; margin-bottom:15px;">Pilih e-wallet yang akan digunakan:</p>
+                    <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:20px;" id="ewalletOptions">
+                    </div>
+                    <div id="ewalletDetailSection" style="display:none; background:white; padding:20px; border-radius:12px; border:2px solid var(--purple-main);">
+                        <div style="text-align:center;">
+                            <div style="font-size:0.9rem; color:#888; margin-bottom:10px;">Nomor Tujuan:</div>
+                            <div style="background:linear-gradient(135deg,var(--purple-main),#9d4edd); color:white; padding:20px; border-radius:10px; margin-bottom:15px;">
+                                <div style="font-size:2rem; font-weight:bold; letter-spacing:2px; font-family:monospace;" id="ewalletNumber">-</div>
+                            </div>
+                            <div style="font-size:0.85rem; color:#666;">Provider: <strong id="ewalletNameDisplay">-</strong></div>
+                            <div style="font-size:0.85rem; color:#666; margin-top:5px;">Total: <strong id="ewalletTotal">Rp 0</strong></div>
+                            <div style="background:#fff3cd; padding:12px; border-radius:8px; margin-top:15px; font-size:0.85rem;">
+                                ✓ Pembayaran akan dikonfirmasi secara otomatis setelah transfer.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn" onclick="confirmPaymentAndOrder()" style="margin-top:20px; padding:14px;">LANJUTKAN PESANAN</button>
+        </div>
+    </div>
+
     <div id="riwayat" class="page">
         <h2>Riwayat Pesanan</h2>
         <div id="historyList"></div>
@@ -174,6 +261,11 @@
             <div class="receipt-item"><span>Subtotal Produk</span> <span id="rSub">Rp 0</span></div>
             <div class="receipt-item"><span>Ongkos Kirim</span> <span id="rOngkir">Rp 10,000</span></div>
             <div class="receipt-item" style="color:var(--purple-main); font-size:1.1rem;"><span>TOTAL BAYAR</span> <strong id="rTotal">Rp 0</strong></div>
+        </div>
+
+        <div style="margin-top:15px; padding:12px; background:#f9f9f9; border-radius:10px;">
+            <div style="font-size: 0.8rem; color: #777; margin-bottom:5px;">Metode Pembayaran:</div>
+            <div style="font-weight:bold;" id="rPaymentMethod">-</div>
         </div>
 
         <div style="margin-top:20px; padding:10px; background:#f9f9f9; border-radius:10px;">
@@ -203,6 +295,91 @@
     ];
 
     const products = [];
+    
+    const productImages = {
+        // Store 1 - Sembako
+        "Beras 5kg": "https://images.unsplash.com/photo-1586080876795-3b4cbf9b6a70?w=200&h=200&fit=crop",
+        "Minyak 1L": "https://images.unsplash.com/photo-1599599810694-c5a8c0a0a0a0?w=200&h=200&fit=crop",
+        "Gula 1kg": "https://images.unsplash.com/photo-1599599810300-8c0b0b0b0b0b?w=200&h=200&fit=crop",
+        "Indomie": "https://images.unsplash.com/photo-1569718776394-7f5f6e9b5d2e?w=200&h=200&fit=crop",
+        "Telur 10btr": "https://images.unsplash.com/photo-1582722128690-c81f9f18ecf6?w=200&h=200&fit=crop",
+        "Susu": "https://images.unsplash.com/photo-1550583724-b2692b85b150?w=200&h=200&fit=crop",
+        "Teh": "https://images.unsplash.com/photo-1597318972395-0c7a5dd9b67d?w=200&h=200&fit=crop",
+        "Kopi": "https://images.unsplash.com/photo-1559056199-641a0ac8b3f7?w=200&h=200&fit=crop",
+        "Sabun": "https://images.unsplash.com/photo-1600788148816-b4ed0ebb2c3d?w=200&h=200&fit=crop",
+        "Garam": "https://images.unsplash.com/photo-1584080636146-6e83d1d35d4e?w=200&h=200&fit=crop",
+        // Store 2 - Oleh-oleh
+        "Kripik Sanjai": "https://images.unsplash.com/photo-1599599810694-b5ac4dd37b61?w=200&h=200&fit=crop",
+        "Rendang": "https://images.unsplash.com/photo-1644025581690-3c3650e42f91?w=200&h=200&fit=crop",
+        "Karak Kaliang": "https://images.unsplash.com/photo-1599599810935-b10e2cc6b77f?w=200&h=200&fit=crop",
+        "Dakak": "https://images.unsplash.com/photo-1589985391892-f01f9ac42dda?w=200&h=200&fit=crop",
+        "Galamai": "https://images.unsplash.com/photo-1585518419759-9a15e7e7d7f6?w=200&h=200&fit=crop",
+        "Bolu": "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=200&h=200&fit=crop",
+        "Siput": "https://images.unsplash.com/photo-1606312519802-e75e8f63fcce?w=200&h=200&fit=crop",
+        "Jangek": "https://images.unsplash.com/photo-1599599810694-f4e2d3d0c0a0?w=200&h=200&fit=crop",
+        "Emping": "https://images.unsplash.com/photo-1568667256549-51bff19fccf9?w=200&h=200&fit=crop",
+        "Kopi Minang": "https://images.unsplash.com/photo-1574432261141-675d2b46f2ff?w=200&h=200&fit=crop",
+        // Store 3 - Bahan Dapur
+        "Tepung": "https://images.unsplash.com/photo-1585707734722-76760e5ecfe7?w=200&h=200&fit=crop",
+        "Kecap": "https://images.unsplash.com/photo-1599599810694-c5a8c0a0a0b1?w=200&h=200&fit=crop",
+        "Saus": "https://images.unsplash.com/photo-1599599810694-c5a8c0a0a0b2?w=200&h=200&fit=crop",
+        "Mentega": "https://images.unsplash.com/photo-1589985391892-f01f9ac42ddb?w=200&h=200&fit=crop",
+        "Santan": "https://images.unsplash.com/photo-1599599810694-c5a8c0a0a0b3?w=200&h=200&fit=crop",
+        "Masako": "https://images.unsplash.com/photo-1599599810694-c5a8c0a0a0b4?w=200&h=200&fit=crop",
+        "Sarden": "https://images.unsplash.com/photo-1599599810694-c5a8c0a0a0b5?w=200&h=200&fit=crop",
+        "Bawang M": "https://images.unsplash.com/photo-1596040694112-2a8f3858eb81?w=200&h=200&fit=crop",
+        "Bawang P": "https://images.unsplash.com/photo-1599599810694-c5a8c0a0a0b6?w=200&h=200&fit=crop",
+        "Cabai": "https://images.unsplash.com/photo-1599599810694-c5a8c0a0a0b7?w=200&h=200&fit=crop",
+        // Store 4 - Snack
+        "Chiki": "https://images.unsplash.com/photo-1568667256549-51bff19fccf0?w=200&h=200&fit=crop",
+        "Oreo": "https://images.unsplash.com/photo-1585707734722-76760e5ecfe8?w=200&h=200&fit=crop",
+        "Beng-Beng": "https://images.unsplash.com/photo-1599599810694-c5a8c0a0a0b8?w=200&h=200&fit=crop",
+        "Aqua": "https://images.unsplash.com/photo-1554866585-ae5d9f466b94?w=200&h=200&fit=crop",
+        "Teh Pucuk": "https://images.unsplash.com/photo-1582718008946-dd049b3e2a8a?w=200&h=200&fit=crop",
+        "Kacang": "https://images.unsplash.com/photo-1585707734722-76760e5ecfe9?w=200&h=200&fit=crop",
+        "Permen": "https://images.unsplash.com/photo-1599599810694-c5a8c0a0a0b9?w=200&h=200&fit=crop",
+        "Pilus": "https://images.unsplash.com/photo-1568667256549-51bff19fccf1?w=200&h=200&fit=crop",
+        "Cokelat": "https://images.unsplash.com/photo-1599599810694-c5a8c0a0a0c0?w=200&h=200&fit=crop",
+        "Soda": "https://images.unsplash.com/photo-1551538827-9c037cb4f32a?w=200&h=200&fit=crop",
+        // Store 5 - ATK
+        "Buku": "https://images.unsplash.com/photo-1507842676343-583f20270319?w=200&h=200&fit=crop",
+        "Pena": "https://images.unsplash.com/photo-1585707734722-76760e5ecfea?w=200&h=200&fit=crop",
+        "Pensil": "https://images.unsplash.com/photo-1585707734722-76760e5ecfeb?w=200&h=200&fit=crop",
+        "Penghapus": "https://images.unsplash.com/photo-1585707734722-76760e5ecfec?w=200&h=200&fit=crop",
+        "Penggaris": "https://images.unsplash.com/photo-1585707734722-76760e5ecfed?w=200&h=200&fit=crop",
+        "Spidol": "https://images.unsplash.com/photo-1585707734722-76760e5ecfee?w=200&h=200&fit=crop",
+        "Kertas": "https://images.unsplash.com/photo-1585707734722-76760e5ecfef?w=200&h=200&fit=crop",
+        "Map": "https://images.unsplash.com/photo-1585707734722-76760e5ecff0?w=200&h=200&fit=crop",
+        "Lem": "https://images.unsplash.com/photo-1585707734722-76760e5ecff1?w=200&h=200&fit=crop",
+        "Gunting": "https://images.unsplash.com/photo-1585707734722-76760e5ecff2?w=200&h=200&fit=crop",
+        // Store 6 - Rumah Tangga
+        "Shampoo": "https://images.unsplash.com/photo-1599599810694-c5a8c0a0a0c1?w=200&h=200&fit=crop",
+        "Sabun Cair": "https://images.unsplash.com/photo-1600788148816-b4ed0ebb2c3e?w=200&h=200&fit=crop",
+        "Pasta Gigi": "https://images.unsplash.com/photo-1585707734722-76760e5ecff3?w=200&h=200&fit=crop",
+        "Sikat Gigi": "https://images.unsplash.com/photo-1585707734722-76760e5ecff4?w=200&h=200&fit=crop",
+        "Pembersih": "https://images.unsplash.com/photo-1585707734722-76760e5ecff5?w=200&h=200&fit=crop",
+        "Tissue": "https://images.unsplash.com/photo-1585707734722-76760e5ecff6?w=200&h=200&fit=crop",
+        "Baygon": "https://images.unsplash.com/photo-1585707734722-76760e5ecff7?w=200&h=200&fit=crop",
+        "Molto": "https://images.unsplash.com/photo-1585707734722-76760e5ecff8?w=200&h=200&fit=crop",
+        "Baterai": "https://images.unsplash.com/photo-1585707734722-76760e5ecff9?w=200&h=200&fit=crop",
+        "Sapu": "https://images.unsplash.com/photo-1585707734722-76760e5ecffa?w=200&h=200&fit=crop",
+        // Store 7 - Rempah
+        "Ketumbar": "https://images.unsplash.com/photo-1596040694112-2a8f3858eb82?w=200&h=200&fit=crop",
+        "Lada": "https://images.unsplash.com/photo-1596040694112-2a8f3858eb83?w=200&h=200&fit=crop",
+        "Kayu Manis": "https://images.unsplash.com/photo-1596040694112-2a8f3858eb84?w=200&h=200&fit=crop",
+        "Asam": "https://images.unsplash.com/photo-1596040694112-2a8f3858eb85?w=200&h=200&fit=crop",
+        "Pala": "https://images.unsplash.com/photo-1596040694112-2a8f3858eb86?w=200&h=200&fit=crop",
+        "Kunyit": "https://images.unsplash.com/photo-1596040694112-2a8f3858eb87?w=200&h=200&fit=crop",
+        "Cengkeh": "https://images.unsplash.com/photo-1596040694112-2a8f3858eb88?w=200&h=200&fit=crop",
+        "Kapulaga": "https://images.unsplash.com/photo-1596040694112-2a8f3858eb89?w=200&h=200&fit=crop",
+        "Kemiri": "https://images.unsplash.com/photo-1596040694112-2a8f3858eb8a?w=200&h=200&fit=crop",
+        "Jahe": "https://images.unsplash.com/photo-1596040694112-2a8f3858eb8b?w=200&h=200&fit=crop"
+    };
+    
+    function getProductImage(name) {
+        return productImages[name] || `https://picsum.photos/seed/${name}/200`;
+    }
+    
     function generateProducts() {
         const names = [
             ["Beras 5kg", "Minyak 1L", "Gula 1kg", "Indomie", "Telur 10btr", "Susu", "Teh", "Kopi", "Sabun", "Garam"],
@@ -215,7 +392,8 @@
         ];
         stores.forEach((s, idx) => {
             for(let i=0; i<10; i++) {
-                products.push({ id: (s.id*10)+i, storeId: s.id, name: names[idx][i], price: (i+5)*2000, img: `https://picsum.photos/seed/${s.id+i}/200` });
+                const productName = names[idx][i];
+                products.push({ id: (s.id*10)+i, storeId: s.id, name: productName, price: (i+5)*2000, img: getProductImage(productName) });
             }
         });
     }
@@ -224,6 +402,21 @@
     let cart = [];
     let currentStoreId = null;
     let history = [];
+    let currentPaymentData = {};
+
+    const banks = [
+        { id: 'bca', name: 'BCA', icon: '🏦' },
+        { id: 'bni', name: 'BNI', icon: '🏦' },
+        { id: 'mandiri', name: 'Mandiri', icon: '🏦' },
+        { id: 'cimb', name: 'CIMB Niaga', icon: '🏦' }
+    ];
+
+    const ewallets = [
+        { id: 'ovo', name: 'OVO', icon: '📱' },
+        { id: 'dana', name: 'Dana', icon: '📱' },
+        { id: 'gcash', name: 'GCash', icon: '📱' },
+        { id: 'linkaja', name: 'LinkAja', icon: '📱' }
+    ];
 
     function showPage(id) {
         document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -287,24 +480,146 @@
 
     function startOrderProcess() {
         const nama = document.getElementById('custNama').value;
+        const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
         const store = stores.find(s => s.id === currentStoreId);
         if(cart.length === 0 || !nama) return alert("Lengkapi data!");
 
+        const total = cart.reduce((a,b) => a + (b.price * b.qty), 0) + 10000;
+        currentPaymentData = {
+            customerName: nama,
+            paymentMethod: paymentMethod,
+            total: total,
+            subtotal: cart.reduce((a,b) => a + (b.price * b.qty), 0)
+        };
+
+        showPaymentPage(paymentMethod);
+    }
+
+    function showPaymentPage(method) {
+        // Hide all payment sections
+        document.getElementById('codPayment').style.display = 'none';
+        document.getElementById('bankPayment').style.display = 'none';
+        document.getElementById('ewalletPayment').style.display = 'none';
+        document.getElementById('bankDetailSection').style.display = 'none';
+        document.getElementById('ewalletDetailSection').style.display = 'none';
+
+        if(method === 'COD') {
+            document.getElementById('codPayment').style.display = 'block';
+            document.getElementById('codTotal').innerText = 'Rp ' + currentPaymentData.total.toLocaleString();
+        } else if(method === 'Bank Transfer') {
+            document.getElementById('bankPayment').style.display = 'block';
+            renderBankOptions();
+        } else if(method === 'E-Wallet') {
+            document.getElementById('ewalletPayment').style.display = 'block';
+            renderEwalletOptions();
+        }
+
+        showPage('paymentConfirm');
+    }
+
+    function renderBankOptions() {
+        const bankOptions = document.getElementById('bankOptions');
+        bankOptions.innerHTML = banks.map(bank => `
+            <button onclick="selectBank('${bank.id}', '${bank.name}')" style="padding:12px; border:2px solid #eee; background:white; border-radius:10px; cursor:pointer; transition:0.3s; font-weight:500;">
+                ${bank.icon} ${bank.name}
+            </button>
+        `).join('');
+    }
+
+    function renderEwalletOptions() {
+        const ewalletOptions = document.getElementById('ewalletOptions');
+        ewalletOptions.innerHTML = ewallets.map(ewallet => `
+            <button onclick="selectEwallet('${ewallet.id}', '${ewallet.name}')" style="padding:12px; border:2px solid #eee; background:white; border-radius:10px; cursor:pointer; transition:0.3s; font-weight:500;">
+                ${ewallet.icon} ${ewallet.name}
+            </button>
+        `).join('');
+    }
+
+    function selectBank(bankId, bankName) {
+        const vaNumber = generateVA(bankId);
+        currentPaymentData.bank = bankId;
+        currentPaymentData.bankName = bankName;
+        currentPaymentData.vaNumber = vaNumber;
+
+        document.getElementById('bankDetailSection').style.display = 'block';
+        document.getElementById('vaNumber').innerText = vaNumber;
+        document.getElementById('bankNameDisplay').innerText = bankName;
+        document.getElementById('bankTotal').innerText = 'Rp ' + currentPaymentData.total.toLocaleString();
+
+        // Highlight selected bank
+        document.querySelectorAll('#bankOptions button').forEach(btn => {
+            btn.style.borderColor = '#eee';
+            btn.style.background = 'white';
+        });
+        event.target.closest('button').style.borderColor = 'var(--purple-main)';
+        event.target.closest('button').style.background = 'var(--purple-bg)';
+    }
+
+    function selectEwallet(ewalletId, ewalletName) {
+        const ewalletNumber = generateEwalletNumber(ewalletId);
+        currentPaymentData.ewallet = ewalletId;
+        currentPaymentData.ewalletName = ewalletName;
+        currentPaymentData.ewalletNumber = ewalletNumber;
+
+        document.getElementById('ewalletDetailSection').style.display = 'block';
+        document.getElementById('ewalletNumber').innerText = ewalletNumber;
+        document.getElementById('ewalletNameDisplay').innerText = ewalletName;
+        document.getElementById('ewalletTotal').innerText = 'Rp ' + currentPaymentData.total.toLocaleString();
+
+        // Highlight selected ewallet
+        document.querySelectorAll('#ewalletOptions button').forEach(btn => {
+            btn.style.borderColor = '#eee';
+            btn.style.background = 'white';
+        });
+        event.target.closest('button').style.borderColor = 'var(--purple-main)';
+        event.target.closest('button').style.background = 'var(--purple-bg)';
+    }
+
+    function generateVA(bankId) {
+        const timestamp = Date.now().toString().slice(-8);
+        return `${timestamp}`;
+    }
+
+    function generateEwalletNumber() {
+        const randomNum = Math.floor(Math.random() * 999999).toString().padStart(6, '0');
+        return `62${randomNum}`;
+    }
+
+    function confirmPaymentAndOrder() {
+        const method = currentPaymentData.paymentMethod;
+        
+        // Validation
+        if(method === 'Bank Transfer' && !currentPaymentData.bank) {
+            return alert('Pilih bank terlebih dahulu!');
+        }
+        if(method === 'E-Wallet' && !currentPaymentData.ewallet) {
+            return alert('Pilih e-wallet terlebih dahulu!');
+        }
+
+        const store = stores.find(s => s.id === currentStoreId);
         const orderData = {
             id: "#WSR-"+Math.floor(100 + Math.random()*900),
-            customer: nama,
+            customer: currentPaymentData.customerName,
             storeName: store.name,
             items: [...cart],
             date: new Date().toLocaleString('id-ID'),
-            subtotal: cart.reduce((a,b) => a + (b.price * b.qty), 0),
-            ongkir: 10000
+            subtotal: currentPaymentData.subtotal,
+            ongkir: 10000,
+            paymentMethod: method,
+            bankName: currentPaymentData.bankName || null,
+            vaNumber: currentPaymentData.vaNumber || null,
+            ewalletName: currentPaymentData.ewalletName || null,
+            ewalletNumber: currentPaymentData.ewalletNumber || null
         };
 
         history.unshift(orderData);
-        document.getElementById('trackCustName').innerText = nama;
+        document.getElementById('trackCustName').innerText = currentPaymentData.customerName;
         showPage('tracking');
         runSimulation();
-        cart = []; currentStoreId = null; updateCartUI();
+        cart = []; 
+        currentStoreId = null; 
+        currentPaymentData = {};
+        updateCartUI();
         updateHistory();
     }
 
@@ -355,6 +670,21 @@
         document.getElementById('rStoreName').innerText = data.storeName;
         document.getElementById('rSub').innerText = "Rp " + data.subtotal.toLocaleString();
         document.getElementById('rTotal').innerText = "Rp " + (data.subtotal + data.ongkir).toLocaleString();
+        
+        // Display payment method with details
+        let paymentDisplay = data.paymentMethod;
+        if(data.paymentMethod === 'Bank Transfer' && data.bankName) {
+            paymentDisplay += ` (${data.bankName})`;
+            if(data.vaNumber) {
+                paymentDisplay += `<br><small style="color:#666;">VA: ${data.vaNumber}</small>`;
+            }
+        } else if(data.paymentMethod === 'E-Wallet' && data.ewalletName) {
+            paymentDisplay += ` (${data.ewalletName})`;
+            if(data.ewalletNumber) {
+                paymentDisplay += `<br><small style="color:#666;">No: ${data.ewalletNumber}</small>`;
+            }
+        }
+        document.getElementById('rPaymentMethod').innerHTML = paymentDisplay;
         
         document.getElementById('rItems').innerHTML = data.items.map(i => `
             <div class="receipt-item">
